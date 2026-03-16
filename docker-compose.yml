@@ -1,0 +1,25 @@
+version: "3.8"
+
+services:
+  caldav:
+    image: tomsquest/docker-radicale
+    container_name: filefirst-caldav
+    ports:
+      - "5232:5232"
+    volumes:
+      - caldav_data:/data
+    restart: unless-stopped
+
+  bridge:
+    build: .
+    container_name: filefirst-bridge
+    depends_on:
+      - caldav
+    environment:
+      - CALDAV_URL=http://caldav:5232
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+
+volumes:
+  caldav_data:
