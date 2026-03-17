@@ -1,25 +1,28 @@
 version: "3.8"
 
 services:
-  caldav:
-    image: tomsquest/docker-radicale
-    container_name: filefirst-caldav
+  nextcloud:
+    image: nextcloud:latest
+    container_name: filefirst-nextcloud
     ports:
-      - "5232:5232"
+      - "8080:80"
     volumes:
-      - caldav_data:/data
+      - nextcloud_data:/var/www/html
+    environment:
+      - NEXTCLOUD_ADMIN_USER=${NEXTCLOUD_ADMIN_USER:-admin}
+      - NEXTCLOUD_ADMIN_PASSWORD=${NEXTCLOUD_ADMIN_PASSWORD:-changeme}
     restart: unless-stopped
 
   bridge:
     build: .
     container_name: filefirst-bridge
     depends_on:
-      - caldav
-    environment:
-      - CALDAV_URL=http://caldav:5232
+      - nextcloud
+    env_file:
+      - .env
     ports:
-      - "8080:8080"
+      - "${BRIDGE_PORT:-8081}:8080"
     restart: unless-stopped
 
 volumes:
-  caldav_data:
+  nextcloud_data:
